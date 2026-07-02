@@ -1,0 +1,4 @@
+/* Stretch product columns so cards line up evenly across each row. */
+.products-list {
+  align-items: stretch;
+}

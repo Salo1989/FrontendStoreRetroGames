@@ -1,0 +1,24 @@
+/* Sidebar chart panel groups category counts in a compact block. */
+.chart-box {
+  border: 2px solid #ff7a59;
+  border-radius: 8px;
+  background: #202037;
+  color: #f8f6e9;
+  padding: 1.5rem;
+}
+
+/* Space each category row apart for readability. */
+.chart-row {
+  margin-bottom: 1rem;
+}
+
+/* Progress track uses a black arcade-style base. */
+.chart-row .progress {
+  height: 1rem;
+  background: #111;
+}
+
+/* Cyan bars stand out against the dark chart background. */
+.chart-row .progress-bar {
+  background: #6ee7f9;
+}

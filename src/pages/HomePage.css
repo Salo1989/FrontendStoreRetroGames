@@ -1,0 +1,24 @@
+/* Page shell provides the retro arcade background and default text color. */
+.home-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #171628 0%, #272444 52%, #141423 100%);
+  color: #f8f6e9;
+}
+
+/* Hero panel uses a thick border and shadow to feel like an old game cabinet. */
+.store-hero {
+  border: 3px solid #f7c948;
+  border-radius: 8px;
+  background: #272444;
+  box-shadow: 0 0 0 4px #111, 8px 8px 0 #111;
+  padding: 2rem;
+}
+
+/* Small uppercase label above the main store title. */
+.hero-kicker {
+  color: #6ee7f9;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}

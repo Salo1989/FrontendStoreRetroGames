@@ -1,0 +1,130 @@
+// Build Wikimedia image URLs from file names so product data stays readable.
+const wikimediaFile = (fileName) =>
+  `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(fileName)}`
+
+// Sample inventory appears immediately when the backend is unavailable or empty.
+const sampleProducts = [
+  {
+    id: 1,
+    name: 'Nintendo Entertainment System',
+    category: 'Consoles',
+    price: 129.99,
+    image: wikimediaFile('NES-Console-Set.jpg'),
+    imageCredit: 'Wikimedia Commons',
+  },
+  {
+    id: 2,
+    name: 'Super Nintendo',
+    category: 'Consoles',
+    price: 139.99,
+    image: wikimediaFile('SNES-Mod1-Console-Set.jpg'),
+    imageCredit: 'Wikimedia Commons',
+  },
+  {
+    id: 3,
+    name: 'Nintendo 64',
+    category: 'Consoles',
+    price: 149.99,
+    image: wikimediaFile('Nintendo-64-wController-L.jpg'),
+    imageCredit: 'Wikimedia Commons',
+  },
+  {
+    id: 4,
+    name: 'GameCube',
+    category: 'Consoles',
+    price: 119.99,
+    image: wikimediaFile('GameCube-Console-Set.png'),
+    imageCredit: 'Wikimedia Commons',
+  },
+  {
+    id: 5,
+    name: 'Wii',
+    category: 'Consoles',
+    price: 89.99,
+    image: wikimediaFile('Wii-console.jpg'),
+    imageCredit: 'Wikimedia Commons',
+  },
+  {
+    id: 6,
+    name: 'Nintendo Switch',
+    category: 'Consoles',
+    price: 219.99,
+    image: wikimediaFile('Nintendo-Switch-Console-Docked-wJoyConRB.jpg'),
+    imageCredit: 'Wikimedia Commons',
+  },
+  {
+    id: 7,
+    name: 'PlayStation 1',
+    category: 'Consoles',
+    price: 99.99,
+    image: wikimediaFile('PSX-Console-wController.jpg'),
+    imageCredit: 'Wikimedia Commons',
+  },
+  {
+    id: 9,
+    name: 'Xbox',
+    category: 'Consoles',
+    price: 109.99,
+    image: wikimediaFile('Xbox-console.jpg'),
+    imageCredit: 'Wikimedia Commons',
+  },
+  {
+    id: 10,
+    name: 'Xbox 360',
+    category: 'Consoles',
+    price: 139.99,
+    image: wikimediaFile('Xbox-360-Consoles-Infobox.png'),
+    imageCredit: 'Wikimedia Commons',
+  },
+  {
+    id: 12,
+    name: 'Dreamcast',
+    category: 'Consoles',
+    price: 159.99,
+    image: wikimediaFile('Dreamcast-Console-Set.png'),
+    imageCredit: 'Wikimedia Commons',
+  },
+  {
+    id: 13,
+    name: 'Super Mario Bros. 3 Cartridge',
+    category: 'Games',
+    price: 49.99,
+    image: '/images/placeholder.png',
+    imageCredit: 'Placeholder image',
+  },
+  {
+    id: 14,
+    name: 'Retro Demo Game Download',
+    category: 'Games',
+    price: 0,
+    image: '/images/placeholder.png',
+    imageCredit: 'Placeholder image',
+  },
+  {
+    id: 15,
+    name: 'Nintendo 64 Controller',
+    category: 'Controllers',
+    price: 39.99,
+    image: '/images/placeholder.png',
+    imageCredit: 'Placeholder image',
+  },
+  {
+    id: 16,
+    name: 'GameCube Memory Card',
+    category: 'Accessories',
+    price: 24.99,
+    image: '/images/placeholder.png',
+    imageCredit: 'Placeholder image',
+  },
+  {
+    id: 17,
+    name: 'Collector Console Bundle',
+    category: 'Accessories',
+    price: 249.99,
+    image: '/images/placeholder.png',
+    imageCredit: 'Placeholder image',
+  },
+]
+
+export { sampleProducts }
+export default sampleProducts

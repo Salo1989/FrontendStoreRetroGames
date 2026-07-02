@@ -1,0 +1,40 @@
+/* Product cards use a light surface with a chunky retro shadow. */
+.product-card {
+  border: 2px solid #111;
+  border-radius: 8px;
+  background: #f8f6e9;
+  color: #1d1d2f;
+  box-shadow: 5px 5px 0 #111;
+  overflow: hidden;
+}
+
+/* White image area keeps product photos visually clean. */
+.product-image-wrap {
+  background: white;
+}
+
+/* Product images are contained so consoles and accessories are not cropped. */
+.product-image {
+  height: 180px;
+  width: 100%;
+  background: white;
+  object-fit: contain;
+  padding: 0.75rem;
+}
+
+/* Image credit strip keeps source notes visible without dominating the card. */
+.image-credit {
+  min-height: 34px;
+  background: #151526;
+  color: #d7f7ff;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  padding: 0.35rem 0.5rem;
+}
+
+/* Price styling makes the purchase signal easy to scan. */
+.product-price {
+  color: #b91c1c;
+  font-size: 1.25rem;
+  font-weight: 800;
+}

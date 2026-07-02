@@ -1,0 +1,24 @@
+/* Cart panel matches the dark retro sidebar styling. */
+.cart-box {
+  background: rgba(21, 21, 38, 0.94);
+  border: 2px solid #f7c948;
+  border-radius: 8px;
+  color: #f8f6e9;
+  padding: 1rem;
+}
+
+/* Bootstrap table variables are overridden to fit the custom dark theme. */
+.cart-box .table {
+  --bs-table-bg: #151526;
+  --bs-table-striped-bg: #1f1f36;
+  --bs-table-color: #f8f6e9;
+  --bs-table-striped-color: #f8f6e9;
+  border-color: rgba(247, 201, 72, 0.35);
+}
+
+/* Total price is emphasized as the main checkout number. */
+.cart-total {
+  color: #f7c948;
+  font-size: 1.1rem;
+  font-weight: 700;
+}

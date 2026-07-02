@@ -1,0 +1,13 @@
+/* Filter box visually separates product controls from the product grid. */
+.filters-box {
+  border: 2px solid #f7c948;
+  border-radius: 8px;
+  background: #202037;
+  padding: 1rem;
+}
+
+/* Labels stay readable on the dark panel background. */
+.filters-box .form-label {
+  color: #f8f6e9;
+  font-weight: 700;
+}

@@ -1,0 +1,13 @@
+/* Form panel frames the add-product workflow in the main content area. */
+.product-form-box {
+  border: 2px solid #6ee7f9;
+  border-radius: 8px;
+  background: #202037;
+  padding: 1.5rem;
+}
+
+/* Labels remain high-contrast against the dark form panel. */
+.product-form-box .form-label {
+  color: #f8f6e9;
+  font-weight: 700;
+}

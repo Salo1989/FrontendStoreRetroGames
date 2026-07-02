@@ -1,0 +1,6 @@
+services:
+  # Build and expose the frontend container on the local Vite-style port.
+  frontend:
+    build: .
+    ports:
+      - "5173:80"
