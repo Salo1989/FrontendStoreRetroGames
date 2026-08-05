@@ -1,43 +1,70 @@
+import { useNavigate } from 'react-router-dom'
 import './ProductCard.css'
 
-// Fallback image keeps cards from breaking when a product image is missing.
 const placeholderImage = '/images/placeholder.png'
 
-function ProductCard({ product, onAddToCart }) {
-  // Normalize display values without changing the original product object.
+function ProductCard({ product, onAddToCart, onToggleFavorite, isFavorite, onViewDetails }) {
+  const navigate = useNavigate()
   const productName = product.name || product.productName || 'Retro product'
   const productPrice = Number(product.price || 0)
+  const stock = Number(product.stock ?? product.quantity ?? 0)
   const imageCredit = product.imageCredit || 'Placeholder image'
+  const outOfStock = stock === 0
+
+  const handleViewDetails = () => {
+    if (onViewDetails) {
+      onViewDetails(product)
+    } else {
+      navigate(`/products/${product.id}`)
+    }
+  }
 
   return (
     <article className="card product-card h-100">
       <div className="product-image-wrap">
-        {/* Add your own image files in public/images using these same placeholder names. */}
         <img
           src={product.image || placeholderImage}
           alt={productName}
           className="card-img-top product-image"
           loading="lazy"
           onError={(event) => {
-            // Replace broken external image URLs with the local placeholder once.
             event.currentTarget.onerror = null
             event.currentTarget.src = placeholderImage
           }}
         />
         <p className="image-credit mb-0">{imageCredit}</p>
       </div>
-      <div className="card-body">
-        <span className="badge text-bg-info mb-2">{product.category}</span>
+      <div className="card-body d-flex flex-column">
+        <div className="mb-2">
+          <span className="badge text-bg-info me-2">{product.category}</span>
+          {outOfStock && <span className="badge text-bg-danger">Out of Stock</span>}
+        </div>
         <h3 className="h5 card-title">{productName}</h3>
-        <p className="product-price mb-0">${productPrice.toFixed(2)}</p>
-        <button
-          className="btn btn-warning fw-bold w-100 mt-3"
-          type="button"
-          // Send the full product back so the cart can keep all display fields.
-          onClick={() => onAddToCart(product)}
-        >
-          Add to Cart
-        </button>
+        <p className="product-price mb-1">${productPrice.toFixed(2)}</p>
+        <p className="text-muted small mb-3">Stock: {stock}</p>
+
+        <div className="mt-auto d-grid gap-2">
+          <button
+            className="btn btn-warning fw-bold"
+            type="button"
+            onClick={() => onAddToCart(product)}
+            disabled={outOfStock}
+          >
+            {outOfStock ? 'Out of Stock' : 'Add to Cart'}
+          </button>
+          {onToggleFavorite && (
+            <button
+              className={`btn ${isFavorite ? 'btn-outline-danger' : 'btn-outline-warning'}`}
+              type="button"
+              onClick={() => onToggleFavorite(product)}
+            >
+              {isFavorite ? 'Remove Favorite' : 'Add Favorite'}
+            </button>
+          )}
+          <button className="btn btn-outline-light" type="button" onClick={handleViewDetails}>
+            View Details
+          </button>
+        </div>
       </div>
     </article>
   )

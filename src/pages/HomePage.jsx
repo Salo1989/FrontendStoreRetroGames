@@ -1,204 +1,169 @@
-import { useEffect, useState } from 'react'
-import axios from 'axios'
-import Navbar from '../components/navbar/Navbar'
-import ProductForm from '../components/productForm/ProductForm'
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import axiosClient from '../api/axiosClient'
 import ProductsFilter from '../components/filters/ProductsFilter'
 import ProductsList from '../components/products/ProductsList'
 import ProductChart from '../components/chart/ProductChart'
-import Cart from '../components/cart/Cart'
+import LoadingSpinner from '../components/LoadingSpinner'
+import { useAuth } from '../contexts/AuthContext'
+import { useCart } from '../contexts/CartContext'
 import sampleProducts from '../data/sampleProducts'
-import './HomePage.css'
-
-// Backend URL can be overridden with VITE_PRODUCTS_API_URL for different environments.
-const productsApiUrl = import.meta.env.VITE_PRODUCTS_API_URL || 'http://localhost:8080/api/products'
-
-// Convert backend and sample product shapes into one consistent UI shape.
-const normalizeProduct = (product, fallbackId) => ({
-  ...product,
-  id: product.id || fallbackId,
-  name: product.name || product.productName || 'Retro product',
-  category: product.category || 'Accessories',
-  price: Number(product.price ?? 0),
-  image: product.image || product.imageUrl || '/images/placeholder.png',
-  imageCredit: product.imageCredit || 'Placeholder image',
-})
+import { normalizeProduct, normalizeProducts } from '../utils/storeUtils'
 
 function HomePage() {
-  // Storefront state controls inventory, filters, messages, loading, and cart contents.
+  const auth = useAuth()
+  const cart = useCart()
+  const navigate = useNavigate()
   const [products, setProducts] = useState(sampleProducts)
   const [categoryFilter, setCategoryFilter] = useState('All')
   const [priceFilter, setPriceFilter] = useState('All')
-  const [showForm, setShowForm] = useState(false)
-  const [showCart, setShowCart] = useState(false)
-  const [message, setMessage] = useState('')
+  const [searchQuery, setSearchQuery] = useState('')
   const [loadingProducts, setLoadingProducts] = useState(true)
-  const [cartItems, setCartItems] = useState([])
+  const [loadingFavorites, setLoadingFavorites] = useState(false)
+  const [favoriteIds, setFavoriteIds] = useState([])
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
 
-  // Use a stable key when possible so cart operations work for saved and sample products.
-  const getProductKey = (product) => product.id || product.name || product.productName
+  const fetchProducts = async (query) => {
+    setError('')
+    setLoadingProducts(true)
 
-  useEffect(() => {
-    // Load saved products from the backend; keep sample products if the request fails.
-    const loadProducts = async () => {
-      try {
-        const response = await axios.get(productsApiUrl)
-        const backendProducts = Array.isArray(response.data) ? response.data : []
+    try {
+      const endpoint = query ? `/api/products/search?query=${encodeURIComponent(query)}` : '/api/products'
+      const response = await axiosClient.get(endpoint)
+      const backendProducts = normalizeProducts(response.data, 'backend')
 
-        if (backendProducts.length > 0) {
-          setProducts(
-            backendProducts.map((product, index) => normalizeProduct(product, `backend-${index}`)),
-          )
-          setMessage('')
-        }
-      } catch {
-        setMessage('Showing sample products. Start the Spring Boot backend to load saved products.')
-      } finally {
-        setLoadingProducts(false)
+      if (backendProducts.length > 0) {
+        setProducts(backendProducts)
+        setMessage('')
+      } else {
+        setProducts([])
+        setMessage(query ? 'No search results found.' : 'No products available.')
       }
+    } catch (fetchError) {
+      setError(fetchError.message)
+      setProducts(sampleProducts.map((item) => normalizeProduct(item, `fallback-${item.id}`)))
+    } finally {
+      setLoadingProducts(false)
+    }
+  }
+
+  const fetchFavorites = async () => {
+    if (!auth.isAuthenticated) {
+      setFavoriteIds([])
+      return
     }
 
-    loadProducts()
+    setLoadingFavorites(true)
+    try {
+      const response = await axiosClient.get('/api/favorites')
+      const items = normalizeProducts(response.data, 'favorite')
+      setFavoriteIds(items.map((item) => item.id))
+    } catch (fetchError) {
+      setError(fetchError.message)
+    } finally {
+      setLoadingFavorites(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchProducts('')
   }, [])
 
-  // Save a new product through the backend, then add the normalized response to the UI.
-  const handleAddProduct = async (product) => {
+  useEffect(() => {
+    fetchFavorites()
+  }, [auth.isAuthenticated])
+
+  const handleSearch = async (event) => {
+    event.preventDefault()
+    fetchProducts(searchQuery.trim())
+  }
+
+  const handleToggleFavorite = async (product) => {
+    if (!auth.isAuthenticated) {
+      navigate('/login')
+      return
+    }
+
+    setError('')
     setMessage('')
 
     try {
-      const response = await axios.post(productsApiUrl, product)
-      const savedProduct = response.data || product
-      const productToDisplay = normalizeProduct({ ...product, ...savedProduct }, Date.now())
-
-      setProducts((currentProducts) => [...currentProducts, productToDisplay])
-      setMessage('Product saved to the backend.')
-      setShowForm(false)
-    } catch (error) {
-      const errorMessage =
-        error.response?.data?.message ||
-        error.response?.data?.error ||
-        'Could not save product. Make sure the Spring Boot backend is running.'
-
-      throw new Error(errorMessage, { cause: error })
-    }
-  }
-
-  // Add a product to the cart, increasing quantity when it is already present.
-  const handleAddToCart = (product) => {
-    const productKey = getProductKey(product)
-
-    setCartItems((currentItems) => {
-      const existingItem = currentItems.find((item) => getProductKey(item) === productKey)
-
-      if (existingItem) {
-        return currentItems.map((item) => {
-          if (getProductKey(item) === productKey) {
-            return {
-              ...item,
-              quantity: item.quantity + 1,
-            }
-          }
-
-          return item
-        })
+      if (favoriteIds.includes(product.id)) {
+        await axiosClient.delete(`/api/favorites/${product.id}`)
+        setFavoriteIds((current) => current.filter((id) => id !== product.id))
+        setMessage(`${product.name} removed from favorites.`)
+      } else {
+        await axiosClient.post(`/api/favorites/${product.id}`)
+        setFavoriteIds((current) => [...current, product.id])
+        setMessage(`${product.name} added to favorites.`)
       }
-
-      // Store a quantity with the product so the fake cart can calculate totals.
-      return [
-        ...currentItems,
-        {
-          ...product,
-          quantity: 1,
-        },
-      ]
-    })
-
-    setMessage(`${product.name || product.productName || 'Product'} added to cart.`)
-    setShowCart(true)
-  }
-
-  // Remove a matching product from the cart completely.
-  const handleRemoveCartItem = (product) => {
-    const productKey = getProductKey(product)
-
-    setCartItems((currentItems) => {
-      return currentItems.filter((item) => getProductKey(item) !== productKey)
-    })
-  }
-
-  // Empty the cart without checking out.
-  const handleClearCart = () => {
-    setCartItems([])
-    setMessage('Cart cleared.')
-  }
-
-  // Simulate checkout by clearing cart items and showing a thank-you message.
-  const handleCheckout = () => {
-    setCartItems([])
-    setMessage('Thank you for your order!')
-  }
-
-  // Match products against the selected price range.
-  const filterByPrice = (product) => {
-    const price = Number(product.price)
-
-    if (priceFilter === 'Free') {
-      return price === 0
+    } catch (fetchError) {
+      setError(fetchError.message)
     }
-
-    if (priceFilter === '1 - 50') {
-      return price >= 1 && price <= 50
-    }
-
-    if (priceFilter === '50 - 200') {
-      return price > 50 && price <= 200
-    }
-
-    if (priceFilter === 'Above 200') {
-      return price > 200
-    }
-
-    return true
   }
 
-  // Apply category and price filters before rendering product cards.
-  const filteredProducts = products
-    .filter((product) => {
-      return categoryFilter === 'All' || product.category === categoryFilter
-    })
-    .filter(filterByPrice)
-  const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0)
+  const handleAddToCart = (product) => {
+    const success = cart.addItem(product)
+    if (success) {
+      setMessage(`${product.name} added to cart.`)
+    } else {
+      setError(cart.message)
+    }
+  }
+
+  const filteredProducts = useMemo(() => {
+    return products
+      .filter((product) => categoryFilter === 'All' || product.category === categoryFilter)
+      .filter((product) => {
+        const price = Number(product.price)
+        if (priceFilter === 'Free') return price === 0
+        if (priceFilter === '1 - 50') return price >= 1 && price <= 50
+        if (priceFilter === '50 - 200') return price > 50 && price <= 200
+        if (priceFilter === 'Above 200') return price > 200
+        return true
+      })
+  }, [products, categoryFilter, priceFilter])
 
   return (
-    <div className="home-page">
-      {/* Navbar owns the top-level add-product and cart controls. */}
-      <Navbar
-        onAddClick={() => setShowForm(true)}
-        cartCount={cartCount}
-        onCartClick={() => setShowCart((currentValue) => !currentValue)}
-      />
-
       <main className="container py-4">
-        {/* Hero introduces the store without affecting product data. */}
         <section className="store-hero mb-4">
           <div>
-            <p className="hero-kicker mb-2">Vintage inventory system</p>
+            <p className="hero-kicker mb-2">Retro arcade storefront</p>
             <h1 className="display-5 fw-bold mb-2">Retro Game Store</h1>
             <p className="lead mb-0">
-              Consoles, games, controllers, and accessories from the golden ages of gaming.
+              Browse classic consoles, games, controllers, and accessories with backend-powered search, favorites, and cart support.
             </p>
           </div>
         </section>
 
-        {/* Status messages explain backend fallback, cart actions, and checkout. */}
-        {message && <div className="alert alert-info">{message}</div>}
+        <div className="row gy-3 align-items-center mb-4">
+          <div className="col-lg-8">
+            <form className="d-flex gap-2" onSubmit={handleSearch}>
+              <input
+                className="form-control"
+                type="search"
+                value={searchQuery}
+                placeholder="Search products..."
+                aria-label="Search products"
+                onChange={(event) => setSearchQuery(event.target.value)}
+              />
+              <button className="btn btn-warning" type="submit">
+                Search
+              </button>
+            </form>
+          </div>
+          <div className="col-lg-4 text-lg-end">
+            {auth.isAuthenticated ? (
+              <div className="text-muted">Logged in as {auth.email}</div>
+            ) : (
+              <div className="text-muted">Sign in to save favorites and checkout.</div>
+            )}
+          </div>
+        </div>
 
-        {/* The add-product form is shown only when the user asks for it. */}
-        {showForm && (
-          <ProductForm
-            onAddProduct={handleAddProduct}
-            onCancel={() => setShowForm(false)}
-          />
-        )}
+        {error && <div className="alert alert-danger">{error}</div>}
+        {message && <div className="alert alert-success">{message}</div>}
 
         <div className="row g-4">
           <div className="col-lg-8">
@@ -209,26 +174,27 @@ function HomePage() {
               onPriceChange={setPriceFilter}
             />
 
-            {/* Loading appears while the app checks for backend products. */}
-            {loadingProducts && <div className="alert alert-secondary">Loading products...</div>}
-            <ProductsList products={filteredProducts} onAddToCart={handleAddToCart} />
-          </div>
-
-          <div className="col-lg-4">
-            {/* Sidebar summarizes inventory and optionally shows the cart. */}
-            <ProductChart products={products} />
-            {showCart && (
-              <Cart
-                cartItems={cartItems}
-                onRemoveItem={handleRemoveCartItem}
-                onClearCart={handleClearCart}
-                onCheckout={handleCheckout}
+            {loadingProducts ? (
+              <LoadingSpinner label="Loading products…" />
+            ) : (
+              <ProductsList
+                products={filteredProducts}
+                onAddToCart={handleAddToCart}
+                onToggleFavorite={handleToggleFavorite}
+                favoriteIds={favoriteIds}
+                onViewDetails={(product) => navigate(`/products/${product.id}`)}
               />
             )}
           </div>
+
+          <div className="col-lg-4">
+            <ProductChart products={products} />
+            <div className="alert alert-secondary mt-4">
+              {loadingFavorites ? 'Checking favorites…' : `${favoriteIds.length} favorite items saved.`}
+            </div>
+          </div>
         </div>
       </main>
-    </div>
   )
 }
 

@@ -1,164 +1,119 @@
 # Retro Game Store
 
-Retro Game Store is a React inventory frontend for a vintage gaming shop. The app lets users view products, add new inventory items through a controlled React form, filter products by category and price range, view a category chart, and optionally add products to a simple cart.
+Retro Game Store is a React + Vite frontend for a Spring Boot retro gaming shop backend. The app preserves the existing arcade-inspired styling while adding real authentication, favorites, cart persistence, order checkout, and profile support.
 
 The store categories are Consoles, Games, Controllers, and Accessories.
 
 ## Technologies Used
 
-- React
+- React 19
 - Vite
 - Bootstrap 5
 - Axios
+- React Router DOM
 - JavaScript
 - CSS
-- Spring Boot backend API, run separately from IntelliJ
+- Spring Boot backend API
 
 ## Features
 
-- Product form with product name, category, and price fields
-- Add Product and Cancel buttons
-- Controlled inputs with `useState`
-- Empty and invalid form submission prevention
-- Product list showing product name, category, price, and image
-- Category filter for Consoles, Games, Controllers, and Accessories
-- Price filter for All, Free, 1 - 50, 50 - 200, and Above 200
-- Bar chart showing number of products per category
-- Message when no products match the current filters
-- Optional cart with quantity, subtotal, total, remove, clear, and checkout actions
-- Backend API loading and product creation with Axios
-- Sample product fallback when the backend is not running
+- Login and registration with JWT authentication
+- AuthContext for session state and refresh persistence
+- Protected routes for favorites, cart, checkout, orders, and profile
+- Home page with backend product listing, search, category filters, and price filters
+- Product cards showing image, name, category, price, stock, and out-of-stock badge
+- Favorites page connected to backend favorites API
+- Shopping cart with localStorage persistence, quantity controls, subtotal calculation, and empty-state messaging
+- Checkout page calling real backend `/api/orders/checkout`
+- Orders history page using `/api/orders/my-orders`
+- Order details page using `/api/orders/{id}`
+- Profile page showing authenticated email, role, and login status
+- Responsive mobile-friendly layout and Bootstrap-powered alerts and spinners
+- Reusable Axios client with auth token injection and error handling
 
-## Backend Setup
+## Backend Requirement
 
-Run the Spring Boot backend from IntelliJ before using the full frontend/backend flow.
-
-Expected backend URL:
+Run the Spring Boot backend before using the frontend. The backend should be available at:
 
 ```text
 http://localhost:8080
 ```
 
-Expected products API:
+The frontend expects these backend endpoints:
 
-```text
-http://localhost:8080/api/products
-```
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `GET /api/products`
+- `GET /api/products/{id}`
+- `GET /api/products/search?query=`
+- `GET /api/products/category/{category}`
+- `GET /api/products/price/{range}`
+- `GET /api/favorites`
+- `POST /api/favorites/{productId}`
+- `DELETE /api/favorites/{productId}`
+- `POST /api/orders/checkout`
+- `GET /api/orders/my-orders`
+- `GET /api/orders/{id}`
 
-The frontend expects products to use fields like:
+## Setup Instructions
 
-```json
-{
-  "id": 1,
-  "name": "Nintendo 64",
-  "category": "Consoles",
-  "price": 149.99,
-  "imageUrl": "optional-image-url"
-}
-```
-
-If your backend uses `productName` instead of `name`, the frontend also supports that.
-
-Make sure the backend allows requests from the Vite frontend origin:
-
-```text
-http://localhost:5173
-```
-
-## Frontend Setup
-
-Install dependencies:
+1. Install frontend dependencies:
 
 ```bash
 npm install
 ```
 
-Start the development server:
+2. Start the React development server:
 
 ```bash
 npm run dev
 ```
 
-Open the app:
+3. Open the app at:
 
 ```text
 http://localhost:5173
 ```
 
-Build for production:
+4. Build for production:
 
 ```bash
 npm run build
 ```
 
-Preview the production build:
+## Authentication Flow
 
-```bash
-npm run preview
-```
+- Users register through `/register`.
+- Login is handled at `/login` and stores JWT, email, and role in `localStorage`.
+- AuthContext restores authentication after page refresh.
+- Protected pages redirect unauthenticated users to `/login`.
+- The backend token is attached automatically to authorized requests via Axios.
+- Logout clears auth storage and returns the user to login.
 
-## Environment Variables
+## Demo Test Steps
 
-The frontend uses this default API URL:
-
-```text
-http://localhost:8080/api/products
-```
-
-To use a different backend URL, create a `.env.local` file:
-
-```env
-VITE_PRODUCTS_API_URL=http://localhost:8080/api/products
-```
-
-## API Endpoints
-
-The frontend currently uses these endpoints:
-
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| GET | `/api/products` | Load all products |
-| POST | `/api/products` | Add a new product |
-
-Example POST body:
-
-```json
-{
-  "name": "GameCube Controller",
-  "category": "Controllers",
-  "price": 34.99
-}
-```
+1. Open the app at `http://localhost:5173`.
+2. Register a new account.
+3. Login with the registered credentials.
+4. Search for a product using the search field.
+5. Add a product to favorites and verify it appears on `/favorites`.
+6. Add items to the cart, update quantities, and confirm totals.
+7. Complete checkout on `/checkout` and verify redirection to `/orders`.
+8. Open an order detail page from `/orders`.
+9. View `/profile` and confirm your email and role.
+10. Logout and ensure protected pages redirect to `/login`.
 
 ## Screenshots
 
-Save your screenshots in a folder named `screenshots` in the project root, then use these file names so GitHub displays them automatically.
+Add screenshots to the `screenshots/` folder and update the links below as needed.
 
-### Home Page and Products List
+- `screenshots/home-page.png`
+- `screenshots/login-page.png`
+- `screenshots/register-page.png`
+- `screenshots/cart-page.png`
+- `screenshots/orders-page.png`
 
-![Home page and products list](screenshots/home-page.png)
+## Repository Links
 
-### Add Product Form
-
-![Add product form](screenshots/add-product-form.png)
-
-### Category and Price Filters
-
-![Category and price filters](screenshots/filters.png)
-
-### Products by Category Chart
-
-![Products by category chart](screenshots/category-chart.png)
-
-### Optional Cart View
-
-![Shopping cart](screenshots/cart.png)
-
-## Future Improvements
-
-- Add edit and delete product features
-- Add backend cart persistence
-- Add product image upload support
-- Add search by product name
-- Add loading spinners and more detailed API error messages
-- Add automated frontend tests
+- Frontend: `https://github.com/<your-org>/frontendstore`
+- Backend: `https://github.com/<your-org>/retro-game-store-backend`
